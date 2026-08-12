@@ -21,6 +21,33 @@ Eine next-generation kollaborative Reiseplanungs-Anwendung mit ultra-modernem, f
 - **Activity Management**: Terminplanung und Aktivitätsverwaltung
 - **Real-time Activity Feed**: Alle Benutzeraktionen live
 
+### 🤖 KI-Funktionen (Gemini)
+
+Optional und kostenlos über den Gemini-Free-Tier (~1.500 Requests/Tag).
+Ohne `GEMINI_API_KEY` laufen alle anderen Funktionen unverändert weiter.
+
+| Route | Zweck |
+|---|---|
+| `GET /api/ai/status` | Meldet, ob KI aktiv ist — zum Ausblenden der Buttons im Frontend |
+| `POST /api/ai/receipt` | Kassenbon fotografieren → Betrag, Händler, Datum, Kategorie |
+| `POST /api/ai/chat-question` | Frage an den Chatverlauf („Was war für Donnerstag geplant?") |
+| `POST /api/ai/suggest-activities` | Aktivitätsvorschläge, ohne Bereits-Geplantes zu wiederholen |
+| `POST /api/ai/suggest-packlist` | Packlisten-Ergänzungen aus Dauer und Aktivitäten |
+
+Der Kassenbon-Scan gibt bewusst nur einen **Entwurf** zurück und schreibt
+nichts in die Datenbank — der Nutzer bestätigt den Betrag, bevor er in die
+Schuldenberechnung eingeht.
+
+**Einbindung** in `server/index.ts`, dort wo die übrigen Routen registriert werden:
+
+```ts
+import { registerAiRoutes } from "./ai/routes";
+
+registerAiRoutes(app, { requireAuth: isAuthenticated, db });
+```
+
+**Schema-Update** vor dem ersten Start: `railway-ai-features.sql` ausführen.
+
 ### 🔐 Authentication
 - Token-basierte Authentifizierung
 - 7-Tage Token-Persistenz
@@ -72,10 +99,13 @@ Das komplette Database Setup Script für Railway PostgreSQL:
 
 ## Environment Variables
 
+Vorlage: `.env.example`
+
 ```env
 NODE_ENV=production
 DATABASE_URL=postgresql://... (automatisch von Railway)
 SESSION_SECRET=ihr-sicherer-session-schluessel
+GEMINI_API_KEY=...        # optional, aktiviert die KI-Funktionen
 ```
 
 ## Project Structure
